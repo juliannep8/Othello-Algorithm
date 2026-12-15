@@ -3,15 +3,15 @@ from model import OthelloModel
 from view import OthelloView
 from controller import OthelloController
 from agent import HumanPlayer, RandomAgent, MinimaxAgent
+import asyncio
 
 WIDTH = 800
 HEIGHT = 860
 
 
-def main():
+async def main():
     pygame.init()
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
-    pygame.display.set_caption("Othello AI")
 
     model = OthelloModel()
     view = OthelloView(screen, board_size=800)
@@ -35,8 +35,8 @@ def main():
         player_b=player_b,
         player_w=player_w
     )
-    controller.run()
+    await controller.run()
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())
