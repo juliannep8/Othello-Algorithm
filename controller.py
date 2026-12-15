@@ -1,7 +1,7 @@
-import sys
 import time
 import pygame
 from model import OthelloModel
+import asyncio
 
 
 class OthelloController:
@@ -13,21 +13,23 @@ class OthelloController:
         self.players = {'B': player_b, 'W': player_w}
         self.clock = pygame.time.Clock()
         self.last_status = "Turn: Black - Press R to Reset"
+        self.running = True
 
     def _is_human_turn(self, active_agent) -> bool:
         if active_agent is None:
             return True
         return active_agent.__class__.__name__ == "HumanPlayer"
 
-    def run(self) -> None:
-        while True:
+    async def run(self) -> None:
+        while self.running:
             active_agent = self.players[self.model.current_player]
             human_turn = self._is_human_turn(active_agent)
 
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     pygame.quit()
-                    sys.exit()
+                    self.running = False
+                    break
 
                 if event.type == pygame.KEYDOWN and event.key == pygame.K_r:
                     self.model = OthelloModel(self.model.size)
@@ -51,6 +53,9 @@ class OthelloController:
                             active_agent = self.players[self.model.current_player]
                             human_turn = self._is_human_turn(active_agent)
 
+            if not self.running:
+                break
+
             if not human_turn and not self.model.is_terminal():
                 self.view.render(
                     self.model,
@@ -58,6 +63,7 @@ class OthelloController:
                     status_message=f"{active_agent.name} is thinking...",
                 )
                 pygame.display.flip()
+                await asyncio.sleep(0.01)
 
                 start_time = time.perf_counter()
                 move = active_agent.get_move(self.model)
@@ -89,6 +95,8 @@ class OthelloController:
             )
             pygame.display.flip()
             self.clock.tick(60)
+            await asyncio.sleep(0)
+        pygame.quit()
 
     def _update_turn_status(self) -> None:
         """Sets text after a human move + flag forced passes."""
